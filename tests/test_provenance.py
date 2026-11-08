@@ -130,8 +130,11 @@ def test_required_package_change_invalidates_extraction_cache(tmp_path, monkeypa
 )
 def test_selected_optional_package_versions_are_read_fresh(monkeypatch, measure, package):
     import eegtable.provenance as provenance
+    from eegtable.runner.measures import REQUIRES
     from eegtable.runner.provenance import extraction_software
 
+    # Loading the recipe refuses the measure when its optional module is absent.
+    pytest.importorskip(REQUIRES[measure][0])
     recipe = load_recipe({"features": [{"measure": measure}]})
     monkeypatch.setattr(provenance, "version", lambda name: "first")
     before = extraction_software(recipe)
